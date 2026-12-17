@@ -1,0 +1,7 @@
+{
+  "name": "solution-docs",
+  "version": "0.1.0",
+  "description": "Creates client-ready one-sheet System Architecture and User Journey documents (PDF): a numbered diagram on top and a plain-language, point-by-point explanation below.",
+  "author": { "name": "Gagandeep Singh" },
+  "keywords": ["architecture", "system design", "user journey", "diagram", "pdf", "proposal"]
+}

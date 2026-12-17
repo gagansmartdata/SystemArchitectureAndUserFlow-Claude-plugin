@@ -1,0 +1,75 @@
+{
+  "type": "architecture",
+  "project": "CAREDESK",
+  "title": "CareDesk system architecture",
+  "intro": "The system on one sheet shows **people and apps on the left, the shared platform in the middle, and data on the right**. Outside services are underneath. The eight numbered flows are explained below.",
+  "zones": [
+    {
+      "id": "people", "label": "People and apps", "color": "orange", "width": 1,
+      "nodes": [
+        {"id": "app", "title": "Patient mobile app", "tech": "React Native / iOS and Android", "lines": ["Book, pay, and chat"], "icon": "phone"},
+        {"id": "portal", "title": "Clinic web portal", "tech": "React / Next.js", "lines": ["Front desk and doctors"], "icon": "monitor"},
+        {"id": "admin", "title": "Admin console", "tech": "React / Refine", "lines": ["Clinic owners and platform admins"], "icon": "laptop"},
+        {"id": "note1", "title": "Good to know", "style": "note", "lines": ["One login works on web and mobile.", "Each staff account belongs to one clinic.", "Patients can use several clinics."]}
+      ]
+    },
+    {
+      "id": "platform", "label": "Shared platform - one deployment", "color": "blue", "width": 2.1,
+      "rows": [
+        [{"id": "gateway", "title": "API gateway", "tech": "NestJS / TypeScript", "lines": ["One entry point for every app. Checks the session and the clinic on each request."], "icon": "globe"}],
+        [
+          {"id": "auth", "title": "Login", "tech": "Auth0", "lines": ["Email, OTP", "Roles per clinic"], "icon": "lock"},
+          {"id": "booking", "title": "Booking service", "tech": "Node.js / Prisma", "lines": ["Slots, visits", "Payments"], "icon": "calendar"},
+          {"id": "assistant", "title": "AI assistant", "tech": "LangGraph / RAG", "lines": ["Answers and", "triage hints"], "icon": "robot"}
+        ],
+        [{"id": "workers", "title": "Background workers", "tech": "BullMQ / Redis", "lines": ["Reminders, receipts, report generation, and file scanning"], "icon": "gear"}],
+        [{"id": "infra", "title": "Infrastructure", "style": "note", "lines": ["AWS / ECS / Terraform / GitHub Actions", "Encrypted backups / CloudWatch / Sentry"]}]
+      ]
+    },
+    {
+      "id": "data", "label": "Clinic data", "color": "purple", "width": 1.15,
+      "nodes": [
+        {"id": "db", "title": "Platform database", "tech": "PostgreSQL", "lines": ["Clinics, staff, patients, visits"], "icon": "database"},
+        {"id": "files", "title": "File storage", "tech": "Amazon S3", "lines": ["Reports and uploads"], "icon": "file",
+          "items": [{"label": "Path", "value": "clinic_<id>/"}]},
+        {"id": "kb", "title": "Clinic knowledge base", "tech": "pgvector", "lines": ["One search index per clinic"], "icon": "search"},
+        {"id": "rules", "title": "Data rules", "style": "note", "lines": ["Every record carries a clinic id.", "The gateway checks the clinic on every request.", "Files are encrypted at rest."]}
+      ]
+    }
+  ],
+  "bottom": {
+    "id": "outside", "label": "Outside services", "color": "grey",
+    "rows": [[
+      {"id": "pay", "title": "Payments", "tech": "Stripe", "lines": ["Card data never touches CareDesk servers."], "icon": "card"},
+      {"id": "msg", "title": "Messages", "tech": "Twilio / SendGrid", "lines": ["SMS and email reminders"], "icon": "mail"},
+      {"id": "llm", "title": "AI model", "tech": "Azure OpenAI", "lines": ["Patient names are masked before any request."], "icon": "cloud"}
+    ]]
+  },
+  "flows": [
+    {"n": 1, "from": "app", "to": "gateway"},
+    {"n": 1, "from": "portal", "to": "gateway"},
+    {"n": 1, "from": "admin", "to": "gateway"},
+    {"n": 2, "from": "gateway", "to": "auth", "both": true},
+    {"n": 3, "from": "gateway", "to": "booking"},
+    {"n": 4, "from": "booking", "to": "db", "both": true},
+    {"n": 5, "from": "gateway", "to": "assistant"},
+    {"n": 5, "from": "assistant", "to": "kb"},
+    {"n": 6, "from": "assistant", "to": "llm", "style": "dashed"},
+    {"n": 7, "from": "booking", "to": "pay"},
+    {"n": 8, "from": "booking", "to": "workers"},
+    {"n": 8, "from": "workers", "to": "msg"},
+    {"n": 8, "from": "workers", "to": "files"}
+  ],
+  "glance": "One shared platform serves every clinic. Each clinic's records, files, and search index are kept apart by clinic id. Payments, messages, and the AI model are outside services.",
+  "steps": [
+    {"n": 1, "title": "Open the app", "tag": "Web and mobile", "points": ["Patients use the mobile app. Clinic staff and admins use the web.", "Every request goes to **one API gateway**, so the rules are the same everywhere."]},
+    {"n": 2, "title": "Sign in", "tag": "Login", "points": ["Users sign in with email and a one-time code.", "The login service returns the user's role and clinic. The gateway keeps this in the session."]},
+    {"n": 3, "title": "Book a visit", "tag": "Booking service", "points": ["The patient picks a doctor and a free slot.", "The booking service holds the slot for ten minutes while the patient pays."]},
+    {"n": 4, "title": "Save the data", "tag": "Platform database", "points": ["Visits, patients, and staff are saved in PostgreSQL.", "Every record carries a clinic id, and every query is filtered by it."]},
+    {"n": 5, "title": "Ask the assistant", "tag": "AI with clinic knowledge", "points": ["The assistant searches the clinic's own knowledge base first.", "It answers only from documents that the clinic has approved."]},
+    {"n": 6, "title": "Call the AI model", "tag": "Outside service", "points": ["The question and the matching passages go to Azure OpenAI.", "**Patient names are masked** before the request leaves the platform."]},
+    {"n": 7, "title": "Pay", "tag": "Stripe", "points": ["The patient pays on a Stripe screen. Card details never reach CareDesk servers.", "Stripe confirms the payment and the booking service confirms the visit."]},
+    {"n": 8, "title": "Background jobs", "tag": "Workers", "points": ["Workers send SMS and email reminders through Twilio and SendGrid.", "They create receipts and reports and save them in the clinic's file path."]}
+  ],
+  "closing": {"title": "Data rule.", "text": "The signed-in account decides the clinic. The gateway checks the clinic on every request, and each clinic's records, files, and search stay in their own area."}
+}

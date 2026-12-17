@@ -1,0 +1,35 @@
+{
+  "type": "journey",
+  "project": "CAREDESK",
+  "title": "Patient booking journey",
+  "intro": "The journey on one sheet shows **how a patient goes from finding a clinic to finishing a visit**. Each card is one step. The colour shows who does the step. The eleven steps are explained below.",
+  "per_row": 5,
+  "actors": [
+    {"id": "patient", "label": "Patient", "color": "orange"},
+    {"id": "system", "label": "CareDesk system", "color": "blue"},
+    {"id": "staff", "label": "Clinic staff", "color": "purple"}
+  ],
+  "stages": [
+    {"label": "Get started", "steps": [
+      {"title": "Install and sign up", "actor": "patient", "icon": "phone", "lines": ["Email and one-time code"], "tag": "Mobile app", "points": ["The patient installs the app and enters an email address.", "The app sends a one-time code. No password is needed."]},
+      {"title": "Create profile", "actor": "patient", "icon": "user", "lines": ["Name, date of birth, phone"], "points": ["The patient adds basic details once.", "Family members can be added to the same account."]}
+    ]},
+    {"label": "Book", "steps": [
+      {"title": "Find a clinic", "actor": "patient", "icon": "search", "lines": ["Search by area or doctor"], "points": ["The patient searches by location, speciality, or doctor name.", "Each result shows the next free slot."]},
+      {"title": "Pick a slot", "actor": "patient", "icon": "calendar", "lines": ["Doctor, date, and time"], "points": ["The patient chooses a doctor and a time."]},
+      {"title": "Hold the slot", "actor": "system", "icon": "lock", "lines": ["Held for ten minutes"], "alt": "the slot is released", "points": ["The system holds the slot for ten minutes so nobody else can take it."]},
+      {"title": "Pay", "actor": "patient", "icon": "card", "lines": ["Card or UPI through Stripe"], "alt": "retry or choose pay at clinic", "points": ["The patient pays on a secure Stripe screen.", "Card details are never stored by CareDesk."]},
+      {"title": "Confirm", "actor": "system", "icon": "check", "lines": ["Booking and receipt sent"], "points": ["The system confirms the visit and sends a receipt by email.", "The clinic's calendar is updated at once."]}
+    ]},
+    {"label": "Visit", "steps": [
+      {"title": "Reminder", "actor": "system", "icon": "bell", "lines": ["SMS one day and two hours before"], "points": ["The patient gets an SMS one day before and two hours before the visit.", "The patient can reschedule from the message."]},
+      {"title": "Check in", "actor": "staff", "icon": "monitor", "lines": ["Front desk marks arrival"], "points": ["The front desk marks the patient as arrived in the web portal.", "The doctor sees the patient in the waiting list."]},
+      {"title": "Consultation", "actor": "staff", "icon": "file", "lines": ["Doctor adds notes and prescription"], "points": ["The doctor writes notes and a prescription in the portal."]}
+    ]},
+    {"label": "After the visit", "steps": [
+      {"title": "Summary and feedback", "actor": "patient", "icon": "chat", "lines": ["Visit summary in the app"], "points": ["The patient sees the visit summary and prescription in the app.", "The app asks for a short rating."]}
+    ]}
+  ],
+  "glance": "The patient does seven steps, the system does three on its own, and clinic staff do two. Payment and slot holding are the only steps that can fail, and both have a clear way back.",
+  "closing": {"title": "What the patient never has to do.", "text": "Call the clinic, remember a password, or pay at the desk. Every step can be finished from the phone."}
+}
